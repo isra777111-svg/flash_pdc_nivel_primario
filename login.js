@@ -90,6 +90,18 @@ function mostrarApp() {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('main-app').style.display = 'block';
 
+    // Recalcular alturas de los textareas porque si se inicializaron estando ocultos (display: none),
+    // su scrollHeight era 0 y quedaron aplastados.
+    setTimeout(() => {
+        if (window.lucide) window.lucide.createIcons();
+        document.querySelectorAll('textarea').forEach(el => {
+            if (el.value) {
+                el.style.height = 'auto';
+                el.style.height = el.scrollHeight + 'px';
+            }
+        });
+    }, 50);
+
     // Opcional: enfocar en el primer campo de la app si lo desea
     // const primerInput = document.getElementById('distrito');
     // if(primerInput) primerInput.focus();

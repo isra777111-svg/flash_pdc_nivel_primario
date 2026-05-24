@@ -25,8 +25,8 @@ const C = {
     grisTexto: '475569',
 };
 
-const FONT = 'Calibri';
-const FS = { titulo: 28, h1: 24, h2: 22, normal: 20, small: 18 }; // half-points
+const FONT = 'Arial';
+const FS = { titulo: 24, h1: 22, h2: 20, normal: 18, small: 18 }; // half-points
 
 // ── HELPERS ──
 function borderNone() { return { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }; }
@@ -46,14 +46,15 @@ function getBorders() {
 function parrafoTitulo(texto, customSpacing) {
     return new Paragraph({
         alignment: AlignmentType.CENTER,
-        spacing: customSpacing || { after: 160 },
+        spacing: customSpacing || { after: 160, line: 276 },
         children: [new TextRun({ text: texto, bold: true, size: FS.titulo, font: FONT, color: C.azul })]
     });
 }
 
 function parrafoH1(texto) {
     return new Paragraph({
-        spacing: { before: 200, after: 100 },
+        alignment: AlignmentType.JUSTIFIED,
+        spacing: { before: 200, after: 100, line: 276 },
         // quitado el shading para dejar el fondo transparente
         children: [new TextRun({ text: texto.toUpperCase(), bold: true, size: FS.h1, font: FONT, color: C.azul })]
     });
@@ -61,23 +62,25 @@ function parrafoH1(texto) {
 
 function parrafoH2(texto) {
     return new Paragraph({
-        spacing: { before: 140, after: 60 },
+        alignment: AlignmentType.JUSTIFIED,
+        spacing: { before: 140, after: 60, line: 276 },
         children: [new TextRun({ text: texto, bold: true, size: FS.h2, font: FONT, color: C.azul })]
     });
 }
 
 function parrafoTexto(texto, bold = false) {
     return new Paragraph({
-        spacing: { after: 80 },
+        alignment: AlignmentType.JUSTIFIED,
+        spacing: { after: 80, line: 276 },
         children: [new TextRun({ text: texto || '', size: FS.normal, font: FONT, color: C.negro, bold })]
     });
 }
 
 function parrafoBullet(texto) {
     return new Paragraph({
-        bullet: { level: 0 },
-        spacing: { after: 60 },
-        children: [new TextRun({ text: texto, size: FS.normal, font: FONT, color: C.negro })]
+        alignment: AlignmentType.JUSTIFIED,
+        spacing: { after: 60, line: 276 },
+        children: [new TextRun({ text: "- " + texto, size: FS.normal, font: FONT, color: C.negro })]
     });
 }
 
@@ -217,6 +220,7 @@ function mdAParagraphs(markdown, tableTopRowText) {
                             margins: { top: 120, bottom: 120, left: 100, right: 100 },
                             children: [new Paragraph({
                                 alignment: AlignmentType.CENTER,
+                                spacing: { line: 276 },
                                 children: [new TextRun({ text: tableTopRowText.toUpperCase(), bold: true, color: C.blanco, size: FS.normal, font: FONT })]
                             })]
                         })
@@ -293,7 +297,7 @@ function mdAParagraphs(markdown, tableTopRowText) {
             if (/^[-*]\s+/.test(l)) { result.push(parrafoBullet(l.replace(/^[-*]\s+/, '').replace(/\*\*/g, ''))); continue; }
             if (/^---+$/.test(l)) continue;
             if (l.replace(/<br\s*\/?>/gi, '').trim() === '') continue;
-            result.push(new Paragraph({ spacing: { after: 80 }, children: parseInline(l) }));
+            result.push(new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 80, line: 276 }, children: parseInline(l) }));
         }
     }
     if (inTable) flushTable();
@@ -313,7 +317,7 @@ function celdaH(texto, opciones = {}) {
         columnSpan: opciones.columnSpan,
         children: [new Paragraph({
             alignment: opciones.align || AlignmentType.CENTER,
-            spacing: opciones.spacing || undefined,
+            spacing: opciones.spacing || { line: 276 },
             children: [new TextRun({ text: t, bold: true, color: opciones.color || C.negro, size: FS.small, font: FONT })]
         })]
     });
@@ -328,11 +332,19 @@ function celdaD(texto, opciones = {}) {
         if (/^[-*]\s+/.test(c)) {
             cellChildren.push(parrafoBullet(c.replace(/^[-*]\s+/, '').replace(/\*\*/g, '')));
         } else {
-            cellChildren.push(new Paragraph({ spacing: opciones.spacing || { after: 40 }, children: parseInline(c) }));
+            cellChildren.push(new Paragraph({
+                alignment: AlignmentType.JUSTIFIED,
+                spacing: opciones.spacing || { after: 40, line: 276 },
+                children: parseInline(c)
+            }));
         }
     }
     if (cellChildren.length === 0) {
-        cellChildren.push(new Paragraph({ spacing: opciones.spacing || { after: 40 }, children: [new TextRun({ text: '' })] }));
+        cellChildren.push(new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
+            spacing: opciones.spacing || { after: 40, line: 276 },
+            children: [new TextRun({ text: '' })]
+        }));
     }
 
     return new TableCell({
@@ -439,7 +451,8 @@ exports.handler = async (event) => {
 
         const objFijo = 'Fortalecemos la práctica de valores sociocomunitarios y principios ético-morales, en el desarrollo del pensamiento crítico; lectura comprensiva, escritura creativa; el pensamiento lógico matemático, resolución de problemas; a través de la convivencia comunitaria biocéntrica; la sensibilidad en las manifestaciones culturales de arte, música, danza, deporte; el uso adecuado de las Tecnologías de Información y Comunicación, la exploración, experimentación e investigación para contribuir a la educación intracultural, intercultural y plurilingüe del Estado Plurinacional, en complementariedad, diálogo de saberes, conocimientos propios y universales.';
         children.push(new Paragraph({
-            spacing: { after: 120 },
+            alignment: AlignmentType.JUSTIFIED,
+            spacing: { after: 120, line: 276 },
             children: [new TextRun({ text: objFijo, size: FS.normal, font: FONT, color: C.grisTexto, italics: true })]
         }));
 
@@ -470,22 +483,32 @@ exports.handler = async (event) => {
         // ── FIRMA ──
         children.push(new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { before: 600 },
+            spacing: { before: 600, line: 276 },
             children: [new TextRun({ text: '_______________________________', size: FS.normal, font: FONT, color: C.negro })]
         }));
         children.push(new Paragraph({
             alignment: AlignmentType.CENTER,
+            spacing: { line: 276 },
             children: [new TextRun({ text: f.maestro || 'Firma del Docente', bold: true, size: FS.normal, font: FONT, color: C.negro })]
         }));
         children.push(new Paragraph({
             alignment: AlignmentType.CENTER,
+            spacing: { line: 276 },
             children: [new TextRun({ text: 'Maestra/o Responsable', size: FS.small, font: FONT, color: C.grisTexto })]
         }));
 
         // ── CONSTRUIR DOCUMENTO (orientación HORIZONTAL, tamaño CARTA) ──
         const doc = new Document({
             styles: {
-                default: { document: { run: { font: FONT, size: FS.normal, color: C.negro } } }
+                default: {
+                    document: {
+                        run: { font: FONT, size: FS.normal, color: C.negro },
+                        paragraph: {
+                            alignment: AlignmentType.JUSTIFIED,
+                            spacing: { line: 276 }
+                        }
+                    }
+                }
             },
             sections: [{
                 properties: {
